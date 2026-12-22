@@ -230,15 +230,23 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 30px}
 .play .stwrap{margin-top:24px}.play .buddy{top:-66px;right:10px}.play .buddy svg{width:64px}.play .buddy .nm{display:none}
 .friends .teach{order:-1;margin:0 calc(50% - 60px)}.friends svg:not(.teach){width:42px}.friends{column-gap:8px;width:100%}
 .opts{gap:12px}.opt:not(.big){flex-direction:row;gap:12px;padding:10px 14px}.opt .pic{font-size:42px}.opts:has(.big){grid-template-columns:1fr 1fr}.vis{min-height:80px;margin-bottom:10px}}
-/* 注音: vertical, to the right of each character */
+/* 國字 + 注音: one format everywhere. Every character is the same cell:
+   character 1em | symbols .36em, centred | tone mark in its own column, neutral dot on top */
+z-w{font-family:"LXGW WenKai TC","Noto Sans TC",cursive;font-weight:700;font-size:1.2em}
 z-n{white-space:nowrap}
-.zy z-y{display:inline-block;position:relative;padding-right:.62em}
-.zy z-y::after,.zy z-y::before{position:absolute;top:50%;font:700 .36em/1 "Noto Sans TC",system-ui,sans-serif;pointer-events:none;letter-spacing:0;text-shadow:none}
-.zy z-y::after{content:attr(c);right:.56em;height:max-content;white-space:nowrap;transform:translateY(-50%);writing-mode:vertical-rl;text-orientation:upright}
-.zy z-y::before{content:attr(t);right:-.12em;transform:translateY(calc(-50% + var(--o)))}
+.zy z-y{display:inline-block;position:relative;padding-right:.64em}
+.zy z-y::after,.zy z-y::before{position:absolute;top:50%;font:700 .36em/1 "Noto Sans TC",system-ui,sans-serif;pointer-events:none;letter-spacing:0;white-space:nowrap;text-shadow:none}
+.zy z-y::after{content:attr(c);right:.62em;height:max-content;transform:translateY(-50%);writing-mode:vertical-rl;text-orientation:upright}
+.zy z-y::before{content:attr(t);right:0;width:.6em;text-align:center;transform:translateY(calc(-50% + var(--o)))}
 z-y{--o:.3em}z-y[n="1"]{--o:-.2em}z-y[n="3"]{--o:.8em}
-.zy .bk{font-size:18px}.zy .steps span{font-size:19px}.zy .bubble,.zy .talkbox p,.zy .win p{line-height:1.6}
-@media(max-width:560px){.bubble{padding:16px 14px 12px}.again{position:absolute;top:-24px;right:10px;width:44px;height:44px}.zy .bubble{font-size:19px;line-height:1.5}.play header .pill{padding:6px 10px}.zy .slot z-y{padding:0}.zy .slot z-y::before,.zy .slot z-y::after{display:none}}
+.zy z-y[t="˙"]::before{right:.82em;--o:-.75em}.zy z-y[t="˙"][n="2"]::before{--o:-1.25em}.zy z-y[t="˙"][n="3"]::before{--o:-1.75em}
+.zy .bubble,.zy .talkbox p,.zy .win p{line-height:1.55}.zy .st b,.zy .st em,.zy .bk{line-height:1.4}
+.who{top:-22px}.play main{padding-top:22px}.bubble{padding-top:18px}.bk{font-size:18px}
+@media(max-width:560px){.play header .pill{padding:6px 10px}
+.guide{flex-direction:column;align-items:flex-start;gap:0}.guide .bot,.guide .teach{width:74px}.bubble{width:100%;flex:none;font-size:19px;padding:18px 14px 12px;margin:-8px 0 14px}.bubble::before{display:none}
+.who{left:86px}.again{position:absolute;top:-26px;right:10px;width:44px;height:44px}
+.grid{grid-template-columns:1fr}.st{display:grid;grid-template-columns:84px 1fr;column-gap:14px;padding:18px 14px 12px;text-align:left;justify-items:start}.st .bot{grid-row:1/3;width:80px}
+.win h3{font-size:30px}.win .box{padding:20px 16px}}
 </style>
 </head>
 <body>
@@ -746,7 +754,7 @@ function readings(t){
     if(c==='一'&&a[i-1]!=='第'&&n)z[i]=a[i-1]===a[i+1]&&a[i-2]!=='一'?'˙ㄧ':/[ˋ˙]/.test(n)?'ㄧˊ':'ㄧˋ'});
   return a.map((c,i)=>[c,z[i]]);
 }
-const ZX='svg,header,footer,#vset,em,.pal,.nm,.num,.cheer,.who,.theme p,script,style,select,z-w';
+const ZX='svg,header,footer,#vset,.num,script,style,select,z-w';
 function annotate(root){
   const w=document.createTreeWalker(root,4),l=[];if(root.nodeType===3)l.push(root);while(w.nextNode())l.push(w.currentNode);
   l.forEach(n=>{if(!/[\u4e00-\u9fff]/.test(n.data)||!n.parentElement||n.parentElement.closest(ZX))return;
@@ -755,7 +763,7 @@ function annotate(root){
     readings(n.data).forEach(([c,z])=>{
       if(!z){if(/[「《（]/.test(c)){g=document.createElement('z-n');o.append(g);g.append(c);open=true}else if(g&&/[，。！？、」》）：；…～]/.test(c))g.append(c);else{g=null;open=false;o.append(c)}return}
       if(!open){g=document.createElement('z-n');o.append(g)}open=false;
-      const e=document.createElement('z-y'),b=z.replace(/[ˊˇˋ]/,'');e.textContent=c;e.setAttribute('c',b);e.setAttribute('t',z.slice(b.length));e.setAttribute('n',b.length);g.append(e)});
+      const e=document.createElement('z-y'),b=z.replace(/[˙ˊˇˋ]/,'');e.textContent=c;e.setAttribute('c',b);e.setAttribute('t',z.replace(b,''));e.setAttribute('n',b.length);g.append(e)});
     n.replaceWith(o)});
 }
 new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>n.isConnected&&annotate(n)))).observe(document.body,{childList:true,subtree:true});
