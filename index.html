@@ -187,7 +187,7 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 30px}
 /* inside a level: small header so the question fits on the first screen */
 .play header{padding-bottom:12px}.play .parade,.play header h1 small:not(.by){display:none}
 .play header h1{font-size:clamp(22px,3.4vw,30px)}.play header h1 small.by{font-size:14px}
-.play main{padding-top:10px}.play .guide{margin-bottom:6px}.play .stwrap{margin-top:44px}.play .top{padding-right:130px}
+.play #vbtn{display:none}.play main{padding-top:10px}.play .guide{margin-bottom:6px}.play .stwrap{margin-top:44px}.play .top{padding-right:130px}
 .play .buddy{top:-80px}
 /* teacher */
 .who{position:absolute;top:-17px;left:16px;background:var(--mus);color:var(--line);border:3px solid var(--line);border-radius:99px;padding:0 12px;font-size:14px;line-height:1.6;font-weight:900}
@@ -225,11 +225,20 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 30px}
 @keyframes found{50%{transform:translate(-50%,-50%) scale(2.2)}100%{transform:translate(-50%,-50%) scale(1.7);filter:drop-shadow(0 0 10px gold)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:560px){.shapes{grid-template-columns:repeat(2,minmax(0,1fr))}.guide .bot{width:70px}.guide .teach{width:86px}.guide{gap:14px}.slots{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.slot{min-height:84px}}
-@media(max-width:560px){.play #vbtn,.play .skins{display:none}.play header .hwrap{gap:8px}
+@media(max-width:560px){.play .skins{display:none}.play header .hwrap{gap:8px}
 .play .top{padding-right:0}.play .top h2{flex:1 1 100%;order:3;padding-right:72px;font-size:22px}.play .dots{margin-left:auto}
 .play .stwrap{margin-top:24px}.play .buddy{top:-66px;right:10px}.play .buddy svg{width:64px}.play .buddy .nm{display:none}
 .friends .teach{order:-1;margin:0 calc(50% - 60px)}.friends svg:not(.teach){width:42px}.friends{column-gap:8px;width:100%}
 .opts{gap:12px}.opt:not(.big){flex-direction:row;gap:12px;padding:10px 14px}.opt .pic{font-size:42px}.opts:has(.big){grid-template-columns:1fr 1fr}.vis{min-height:80px;margin-bottom:10px}}
+/* 注音: vertical, to the right of each character */
+z-n{white-space:nowrap}
+.zy z-y{display:inline-block;position:relative;padding-right:.62em}
+.zy z-y::after,.zy z-y::before{position:absolute;top:50%;font:700 .36em/1 "Noto Sans TC",system-ui,sans-serif;pointer-events:none;letter-spacing:0;text-shadow:none}
+.zy z-y::after{content:attr(c);right:.56em;height:max-content;white-space:nowrap;transform:translateY(-50%);writing-mode:vertical-rl;text-orientation:upright}
+.zy z-y::before{content:attr(t);right:-.12em;transform:translateY(calc(-50% + var(--o)))}
+z-y{--o:.3em}z-y[n="1"]{--o:-.2em}z-y[n="3"]{--o:.8em}
+.zy .bk{font-size:18px}.zy .steps span{font-size:19px}.zy .bubble,.zy .talkbox p,.zy .win p{line-height:1.6}
+@media(max-width:560px){.bubble{padding:16px 14px 12px}.again{position:absolute;top:-24px;right:10px;width:44px;height:44px}.zy .bubble{font-size:19px;line-height:1.5}.play header .pill{padding:6px 10px}.zy .slot z-y{padding:0}.zy .slot z-y::before,.zy .slot z-y::after{display:none}}
 </style>
 </head>
 <body>
@@ -239,6 +248,7 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 30px}
     <h1><span class="nw">幼小銜接</span> <span class="nw">閱早閱放心</span><small>機器人小學堂 · 上小學闖關遊戲</small><small class="by">河濱國小　張儷齡老師、張菀庭老師</small></h1>
     <div class="pill" aria-label="星星數"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.1l1.5-7L2 9.3l7-.8z" fill="#f2c14e" stroke="#3a4250" stroke-width="1.6" stroke-linejoin="round"/></svg><span id="score">0</span> / 10</div>
     <button class="pill" id="mute" aria-pressed="false">🔊 聲音開</button>
+    <button class="pill" id="zybtn" aria-pressed="true">ㄅ 注音開</button>
     <button class="pill" id="vbtn">🎙️ 聲音設定</button>
     <div class="pill skins" role="group" aria-label="換顏色">🎨<button data-skin="candy" style="background:#ff7eb3" aria-label="糖果粉" title="糖果粉"></button><button data-skin="sky" style="background:#2fa8ea" aria-label="天空藍" title="天空藍"></button><button data-skin="grape" style="background:#8a6cf0" aria-label="葡萄紫" title="葡萄紫"></button></div>
   </div>
@@ -724,6 +734,35 @@ function finish(){
   $('win').classList.add('show');say(msg);
 }
 function confetti(n){const cs=Object.values(C);for(let i=0;i<n;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=pick(cs);d.style.animationDuration=1.8+Math.random()*1.8+'s';d.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}}
+
+/* ---------- 注音: readings follow Taiwan usage; phrases override single characters ---------- */
+const ZT={};'˙ㄅㄚ吧|˙ㄇㄚ嗎|˙ㄇㄜ麼|˙ㄇㄣ們|˙ㄉㄜ得的|˙ㄋㄜ呢|˙ㄌㄚ啦|˙ㄌㄜ了|˙ㄌㄨㄛ囉|˙ㄍㄜ個|˙ㄓㄜ著|˙ㄛ喔|ㄅㄚ叭巴|ㄅㄚˇ把|ㄅㄚˋ爸|ㄅㄞˊ白|ㄅㄟˋ備被|ㄅㄠ包|ㄅㄠˇ寶飽|ㄅㄠˋ報抱|ㄅㄢˇ版|ㄅㄢˋ伴辦|ㄅㄣˇ本|ㄅㄤ幫|ㄅㄤˋ棒|ㄅㄧˇ筆|ㄅㄧˋ閉|ㄅㄧㄝˊ別|ㄅㄧㄠ標|ㄅㄧㄠˇ表|ㄅㄧㄢ編邊|ㄅㄧㄢˋ變|ㄅㄧㄣ濱|ㄅㄧㄥ冰|ㄅㄧㄥˋ病|ㄅㄨˋ不步部|ㄆㄚ趴|ㄆㄚˊ爬|ㄆㄚˋ怕|ㄆㄞˊ排|ㄆㄟˊ陪|ㄆㄟˋ佩|ㄆㄣ噴|ㄆㄣˊ盆|ㄆㄤˊ旁|ㄆㄥˊ朋|ㄆㄧˋ屁|ㄆㄧㄠˋ漂|ㄆㄧㄢˋ片騙|ㄆㄧㄥˊ平|ㄆㄨ噗|ㄆㄨˊ葡|ㄇㄚ媽|ㄇㄚˇ馬|ㄇㄛ摸|ㄇㄛˊ魔|ㄇㄞˇ買|ㄇㄞˋ賣|ㄇㄟˇ每美|ㄇㄟˊ沒|ㄇㄠ貓|ㄇㄠˊ毛|ㄇㄡ哞|ㄇㄢˋ慢|ㄇㄤˊ忙|ㄇㄧˊ迷|ㄇㄧㄠ喵|ㄇㄧㄢˋ面|ㄇㄧㄥˊ明|ㄇㄨˇ母|ㄈㄚ發|ㄈㄚˇ法|ㄈㄢ翻|ㄈㄢˋ飯|ㄈㄣ分|ㄈㄣˇ粉|ㄈㄣˋ奮|ㄈㄤ方|ㄈㄤˋ放|ㄈㄥ封|ㄈㄨˇ撫輔|ㄈㄨˊ服|ㄈㄨˋ復|ㄉㄚ嗒|ㄉㄚˇ打|ㄉㄚˊ答|ㄉㄚˋ大|ㄉㄞˋ帶待袋|ㄉㄠˋ到|ㄉㄡ都|ㄉㄡˋ豆|ㄉㄢ擔|ㄉㄤ當|ㄉㄥˇ等|ㄉㄧ低嘀|ㄉㄧˋ地第|ㄉㄧㄠˋ掉調|ㄉㄧㄡ丟|ㄉㄧㄢˇ點|ㄉㄧㄢˋ電|ㄉㄧㄥˋ定|ㄉㄨˇ賭|ㄉㄨˊ讀|ㄉㄨˋ度|ㄉㄨㄛ多|ㄉㄨㄛˇ朵|ㄉㄨㄟˋ對隊|ㄉㄨㄢˇ短|ㄉㄨㄣ蹲|ㄉㄨㄥ東|ㄉㄨㄥˋ動|ㄊㄚ他|ㄊㄜˋ特|ㄊㄞˊ台臺|ㄊㄞˋ太|ㄊㄠˊ萄|ㄊㄡ偷|ㄊㄡˊ頭|ㄊㄢ攤|ㄊㄢˋ探|ㄊㄤ湯|ㄊㄤˇ躺|ㄊㄤˊ堂糖|ㄊㄧˇ體|ㄊㄧˊ提題|ㄊㄧㄠˊ條|ㄊㄧㄢ天|ㄊㄧㄥ聽|ㄊㄧㄥˊ庭|ㄊㄨˊ圖塗|ㄊㄨㄟ推|ㄊㄨㄢˊ糰|ㄊㄨㄥˊ同|ㄋㄚˇ哪|ㄋㄚˊ拿|ㄋㄟˋ內|ㄋㄠˇ腦|ㄋㄠˋ鬧|ㄋㄥˊ能|ㄋㄧˇ你|ㄋㄧㄠˇ鳥|ㄋㄧㄡˊ牛|ㄋㄨㄥˊ農|ㄋㄨㄥˋ弄|ㄋㄩˇ女|ㄌㄚˋ蠟|ㄌㄜˋ樂|ㄌㄞˊ來|ㄌㄠˇ老|ㄌㄡˊ樓|ㄌㄢˇ懶覽|ㄌㄢˊ藍|ㄌㄤˇ朗|ㄌㄥˇ冷|ㄌㄧˇ理裡|ㄌㄧˊ狸|ㄌㄧˋ儷力厲|ㄌㄧㄝˋ列|ㄌㄧㄠˊ聊|ㄌㄧㄡˊ流瀏|ㄌㄧㄢˇ臉|ㄌㄧㄢˋ練|ㄌㄧㄣˊ淋|ㄌㄧㄤˇ兩|ㄌㄧㄤˋ亮量|ㄌㄧㄥˊ鈴靈齡|ㄌㄨˋ路|ㄌㄨㄛˊ蘿|ㄌㄨㄣˊ輪|ㄌㄨㄥˊ龍|ㄌㄩˋ律綠|ㄍㄜˋ各|ㄍㄞ該|ㄍㄞˇ改|ㄍㄞˋ蓋|ㄍㄟˇ給|ㄍㄠ高|ㄍㄠˋ告|ㄍㄡˇ狗|ㄍㄢ乾|ㄍㄢˇ感|ㄍㄣ跟|ㄍㄤ剛|ㄍㄥˋ更|ㄍㄨˇ股|ㄍㄨˋ故|ㄍㄨㄚ刮|ㄍㄨㄛˇ果|ㄍㄨㄛˊ國|ㄍㄨㄛˋ過|ㄍㄨㄟ規|ㄍㄨㄢ冠觀關|ㄍㄨㄢˇ館|ㄍㄨㄢˋ慣|ㄍㄨㄥ公功宮|ㄍㄨㄥˋ共|ㄎㄚˇ卡|ㄎㄜ顆|ㄎㄜˇ可|ㄎㄜˋ課|ㄎㄞ開|ㄎㄠˇ考|ㄎㄢˋ看|ㄎㄤ康|ㄎㄨ哭|ㄎㄨㄞˋ快|ㄎㄨㄥ空|ㄏㄚ哈|ㄏㄜˊ河|ㄏㄞ嗨|ㄏㄞˇ海|ㄏㄞˊ孩還|ㄏㄞˋ害|ㄏㄟ黑|ㄏㄠˇ好|ㄏㄡˇ吼|ㄏㄡˋ候後|ㄏㄢˋ和|ㄏㄣˇ很|ㄏㄥ哼|ㄏㄨ呼|ㄏㄨˊ狐|ㄏㄨˋ互護|ㄏㄨㄚ嘩花|ㄏㄨㄚˋ畫話|ㄏㄨㄛˇ夥|ㄏㄨㄛˊ活|ㄏㄨㄛˋ或|ㄏㄨㄟ恢|ㄏㄨㄟˊ回|ㄏㄨㄟˋ會繪|ㄏㄨㄢ歡|ㄏㄨㄢˊ環|ㄏㄨㄢˋ換|ㄏㄨㄤˊ皇黃|ㄏㄨㄥˊ紅虹|ㄐㄧ機雞|ㄐㄧˇ己幾|ㄐㄧˊ集|ㄐㄧˋ繼記際|ㄐㄧㄚ佳加家|ㄐㄧㄚˋ架|ㄐㄧㄝ接皆|ㄐㄧㄝˊ節|ㄐㄧㄝˋ介|ㄐㄧㄠ教郊驕|ㄐㄧㄠˇ角|ㄐㄧㄠˋ叫|ㄐㄧㄡ啾|ㄐㄧㄡˋ就救|ㄐㄧㄢ間|ㄐㄧㄢˇ簡|ㄐㄧㄢˋ件建薦|ㄐㄧㄣ巾|ㄐㄧㄤˇ講|ㄐㄧㄥ睛精經驚|ㄐㄧㄥˇ井|ㄐㄧㄥˋ境淨靜|ㄐㄩˇ舉|ㄐㄩˋ具句|ㄐㄩㄝˊ覺|ㄐㄩㄣˋ俊|ㄑㄧ七|ㄑㄧˇ起|ㄑㄧˊ奇棋淇|ㄑㄧˋ器氣汽|ㄑㄧㄝˇ且|ㄑㄧㄡˊ球|ㄑㄧㄢ鉛|ㄑㄧㄢˊ前|ㄑㄧㄤˇ搶|ㄑㄧㄤˊ強|ㄑㄧㄥ清|ㄑㄧㄥˇ請|ㄑㄧㄥˊ情|ㄑㄩˋ去趣|ㄑㄩㄝˋ確|ㄑㄩㄢ圈|ㄑㄩㄢˊ全|ㄑㄩㄣˊ群|ㄒㄧ吸西|ㄒㄧˇ洗|ㄒㄧˊ息習|ㄒㄧˋ戲系細|ㄒㄧㄚˋ下|ㄒㄧㄝ些|ㄒㄧㄝˇ寫|ㄒㄧㄝˋ謝|ㄒㄧㄠˇ小曉|ㄒㄧㄠˋ校|ㄒㄧㄡ休羞|ㄒㄧㄢ先|ㄒㄧㄢˇ險|ㄒㄧㄢˊ銜|ㄒㄧㄢˋ現線|ㄒㄧㄣ心|ㄒㄧㄤˇ享想|ㄒㄧㄤˋ像象|ㄒㄧㄥ星興|ㄒㄧㄥˊ形|ㄒㄩ需|ㄒㄩˋ序續|ㄒㄩㄝˊ學|ㄒㄩㄢ軒|ㄒㄩㄢˇ選|ㄒㄩㄣˊ尋|ㄒㄩㄥˊ熊雄|ㄓ之知隻|ㄓˇ指|ㄓˊ值質|ㄓˋ志置製|ㄓㄜˇ者|ㄓㄜˋ這|ㄓㄠˇ找|ㄓㄠˋ照|ㄓㄣ偵真臻|ㄓㄣˇ枕|ㄓㄤ張|ㄓㄤˇ長|ㄓㄥˇ整|ㄓㄥˋ正|ㄓㄨˇ主煮|ㄓㄨˋ住助注|ㄓㄨㄛ桌|ㄓㄨㄢ專|ㄓㄨㄣˇ準|ㄓㄨㄤ裝|ㄓㄨㄥ中鐘|ㄔ吃|ㄔˊ池遲|ㄔㄚ叉插|ㄔㄚˊ察|ㄔㄜ車|ㄔㄠˇ吵|ㄔㄣˊ晨|ㄔㄤˇ場|ㄔㄥˊ成盛|ㄔㄨ出|ㄔㄨˇ楚|ㄔㄨˋ處|ㄔㄨㄤˇ闖|ㄔㄨㄤˊ床|ㄕ師獅|ㄕˇ使始|ㄕˊ十實時|ㄕˋ事市式是示試識|ㄕㄚ沙|ㄕㄜˊ什|ㄕㄜˋ設|ㄕㄠˇ少|ㄕㄠˋ紹|ㄕㄡ收|ㄕㄡˇ手|ㄕㄡˋ受|ㄕㄣ深|ㄕㄣˊ神|ㄕㄤ傷|ㄕㄤˋ上|ㄕㄥ生聲|ㄕㄨ書舒輸|ㄕㄨˇ數鼠|ㄕㄨㄚ刷|ㄕㄨㄛ說|ㄕㄨㄟˇ水|ㄕㄨㄟˊ誰|ㄕㄨㄟˋ睡|ㄕㄨㄣˋ順|ㄖㄜˋ熱|ㄖㄢˊ然|ㄖㄣˊ人|ㄖㄤˋ讓|ㄖㄨㄥˊ容|ㄗˇ仔子紫|ㄗˋ字自|ㄗㄜˊ則|ㄗㄞˋ再在載|ㄗㄠˇ早|ㄗㄢˋ讚|ㄗㄣˇ怎|ㄗㄨㄛˋ作做坐座|ㄗㄨㄟˇ嘴|ㄗㄨㄟˋ最|ㄘˋ次|ㄘㄚ擦|ㄘㄜˋ廁|ㄘㄞ猜|ㄘㄞˇ彩|ㄘㄞˊ才|ㄘㄞˋ菜|ㄘㄠ操|ㄘㄢ參餐|ㄘㄤˊ藏|ㄘㄥˊ層|ㄘㄨㄛˋ錯|ㄘㄨㄣ村|ㄘㄨㄥ聰|ㄘㄨㄥˊ從|ㄙ斯絲|ㄙㄜˋ色|ㄙㄢ三|ㄙㄢˇ傘|ㄙㄢˋ散|ㄙㄨˋ訴速|ㄙㄨㄛˇ所索|ㄞ哎|ㄞˋ愛|ㄠˋ傲|ㄢ安|ㄢˋ按案|ㄦˇ耳|ㄦˊ而|ㄦˋ二|ㄧ一依咿|ㄧˇ以已|ㄧˋ議|ㄧㄚ呀鴨|ㄧㄚˊ牙|ㄧㄚˋ訝|ㄧㄝˇ也|ㄧㄝˋ頁|ㄧㄠˋ要|ㄧㄡ優|ㄧㄡˇ友有|ㄧㄡˊ油游遊|ㄧㄡˋ又幼|ㄧㄢˇ眼|ㄧㄢˊ岩顏|ㄧㄣ因音|ㄧㄤˇ養|ㄧㄤˋ樣|ㄧㄥˊ營迎|ㄨˇ午|ㄨˊ無|ㄨˋ物|ㄨㄚ哇|ㄨㄚˊ娃|ㄨㄛˇ我|ㄨㄟˇ偉|ㄨㄟˊ危|ㄨㄟˋ位為餵|ㄨㄢ灣|ㄨㄢˇ晚菀|ㄨㄢˊ完玩|ㄨㄣˊ文|ㄨㄣˋ問|ㄨㄤ汪|ㄨㄤˇ往|ㄩˇ語雨|ㄩˋ愈|ㄩㄝ約|ㄩㄝˋ閱|ㄩㄢˊ原園圓|ㄩㄢˋ願|ㄩㄣˋ運|ㄩㄥˇ泳|ㄩㄥˋ用'.split('|').forEach(g=>{const m=g.match(/^([\u3105-\u3129˙ˊˇˋ]+)(.+)$/);for(const c of m[2])ZT[c]=m[1]});
+const ZP={'得到':'ㄉㄜˊ ㄉㄠˋ','睡覺':'ㄕㄨㄟˋ ㄐㄧㄠˋ','懶覺':'ㄌㄢˇ ㄐㄧㄠˋ','午覺':'ㄨˇ ㄐㄧㄠˋ','好奇':'ㄏㄠˋ ㄑㄧˊ','部分':'ㄅㄨˋ ㄈㄣˋ','和好':'ㄏㄜˊ ㄏㄠˇ','和和':'ㄏㄜˊ ㄏㄜˊ','和雄':'ㄏㄜˊ ㄒㄩㄥˊ','嘩啦啦':'ㄏㄨㄚ ㄌㄚ ㄌㄚ','喔咿':'ㄛ ㄧ','爸爸':'ㄅㄚˋ ˙ㄅㄚ','媽媽':'ㄇㄚ ˙ㄇㄚ','娃娃':'ㄨㄚˊ ˙ㄨㄚ','耳朵':'ㄦˇ ˙ㄉㄨㄛ','東西':'ㄉㄨㄥ ˙ㄒㄧ','嘴巴':'ㄗㄨㄟˇ ˙ㄅㄚ','謝謝':'ㄒㄧㄝˋ ˙ㄒㄧㄝ','星星':'ㄒㄧㄥ ˙ㄒㄧㄥ','第一':'ㄉㄧˋ ㄧ','孩子':'ㄏㄞˊ ˙ㄗ','獅子':'ㄕ ˙ㄗ','棋子':'ㄑㄧˊ ˙ㄗ','桌子':'ㄓㄨㄛ ˙ㄗ','攤子':'ㄊㄢ ˙ㄗ','袋子':'ㄉㄞˋ ˙ㄗ'},ZR=new RegExp(Object.keys(ZP).sort((a,b)=>b.length-a.length).join('|'),'g');
+function readings(t){
+  const a=[...t],z=a.map(c=>ZT[c]||'');
+  for(const m of t.matchAll(ZR)){const at=[...t.slice(0,m.index)].length;ZP[m[0]].split(' ').forEach((x,i)=>z[at+i]=x)}
+  a.forEach((c,i)=>{const n=z[i+1]||'';
+    if(c==='不'&&/ˋ/.test(n))z[i]='ㄅㄨˊ';
+    if(c==='一'&&a[i-1]!=='第'&&n)z[i]=a[i-1]===a[i+1]&&a[i-2]!=='一'?'˙ㄧ':/[ˋ˙]/.test(n)?'ㄧˊ':'ㄧˋ'});
+  return a.map((c,i)=>[c,z[i]]);
+}
+const ZX='svg,header,footer,#vset,em,.pal,.nm,.num,.cheer,.who,.theme p,script,style,select,z-w';
+function annotate(root){
+  const w=document.createTreeWalker(root,4),l=[];if(root.nodeType===3)l.push(root);while(w.nextNode())l.push(w.currentNode);
+  l.forEach(n=>{if(!/[\u4e00-\u9fff]/.test(n.data)||!n.parentElement||n.parentElement.closest(ZX))return;
+    const o=document.createElement('z-w');let g=null,open=false;
+    /* a character keeps its punctuation on the same line */
+    readings(n.data).forEach(([c,z])=>{
+      if(!z){if(/[「《（]/.test(c)){g=document.createElement('z-n');o.append(g);g.append(c);open=true}else if(g&&/[，。！？、」》）：；…～]/.test(c))g.append(c);else{g=null;open=false;o.append(c)}return}
+      if(!open){g=document.createElement('z-n');o.append(g)}open=false;
+      const e=document.createElement('z-y'),b=z.replace(/[ˊˇˋ]/,'');e.textContent=c;e.setAttribute('c',b);e.setAttribute('t',z.slice(b.length));e.setAttribute('n',b.length);g.append(e)});
+    n.replaceWith(o)});
+}
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>n.isConnected&&annotate(n)))).observe(document.body,{childList:true,subtree:true});
+annotate(document.body);
+const setZy=on=>{document.body.classList.toggle('zy',on);$('zybtn').textContent=on?'ㄅ 注音開':'ㄅ 注音關';$('zybtn').setAttribute('aria-pressed',on);try{localStorage.setItem('ysx-zy',on?'1':'0')}catch(e){}};
+let zy0=true;try{zy0=localStorage.getItem('ysx-zy')!=='0'}catch(e){}setZy(zy0);
+$('zybtn').onclick=()=>{A();sfx.pop();setZy(!document.body.classList.contains('zy'))};
 
 /* ---------- wiring ---------- */
 speaker('y');
