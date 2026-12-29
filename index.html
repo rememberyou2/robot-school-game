@@ -280,11 +280,11 @@ z-y{--o:.3em}z-y[n="1"]{--o:-.2em}z-y[n="3"]{--o:.8em}
 <div class="win" id="win"><div class="box"><div class="wbud" id="wbud"></div><svg class="bigstar" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.1l1.5-7L2 9.3l7-.8z" fill="#f2c14e" stroke="#3a4250" stroke-width="1.2" stroke-linejoin="round"/></svg><h3 id="wtitle">過關囉！</h3><p id="wtext"></p><div class="row"><button class="sec" id="wmap">回地圖</button><button id="wnext">下一關 →</button></div></div></div>
 <div id="fable" role="dialog" aria-label="森林故事"><button id="fback">← 回森林書架</button><iframe id="fframe" title="森林故事屋"></iframe></div>
 <div class="win" id="vset" role="dialog" aria-label="聲音設定"><div class="box vbox"><h3>聲音設定</h3>
-  <label for="vsel">選一個聲音（標「推薦」的最自然）</label><select id="vsel"></select>
+  <label for="vsel">選擇朗讀聲音</label><select id="vsel"></select>
   <label for="vrate">說話速度 <span id="vrv"></span></label><input type="range" id="vrate" min="0.6" max="1.2" step="0.05">
-  <label for="vpitch">音調高低 <span id="vpv"></span></label><input type="range" id="vpitch" min="0.8" max="1.5" step="0.05">
+  <label for="vpitch">音調高低（裝置語音適用） <span id="vpv"></span></label><input type="range" id="vpitch" min="0.8" max="1.5" step="0.05">
   <div class="row"><button class="sec" id="vdef">恢復建議值</button><button class="sec" id="vtest">▶ 試聽</button><button id="vok">完成</button></div>
-  <p class="note">最自然的聲音：電腦用 Edge 瀏覽器選「HsiaoChen Online (Natural)」；Chrome 選「Google 國語（臺灣）」；iPad／iPhone 可到「設定 › 輔助使用 › 朗讀內容 › 聲音」下載「美佳（加強版）」。</p></div></div>
+  <p class="note">內建國語可調整語速。選擇裝置語音後也能調整音調。按「試聽」會開啟聲音。</p></div></div>
 
 <script>
 {
@@ -494,10 +494,11 @@ function face(f){
 }
 
 /* ---------- sound ---------- */
-let ac,muted=false;
-function A(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
-function tone(f,d=.15,type='sine',t0=0,vol=.18,f2){const a=A();if(!a||muted)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
-function noise(d=1.2){const a=A();if(!a||muted)return;const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(.6+.4*Math.sin(i/900));const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=1400;g.gain.value=.35;s.connect(f).connect(g).connect(a.destination);s.start()}
+let ac,effects,muted=false;
+function A(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(!effects){effects=ac.createGain();effects.gain.value=.55;effects.connect(ac.destination)}
+if(ac.state!=='running')ac.resume().catch(()=>{})}catch(e){}return ac}
+function tone(f,d=.15,type='sine',t0=0,vol=.18,f2){const a=A();if(!a||muted)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(effects);o.start(t);o.stop(t+d+.05)}
+function noise(d=1.2){const a=A();if(!a||muted)return;const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(.6+.4*Math.sin(i/900));const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=1400;g.gain.value=.35;s.connect(f).connect(g).connect(effects);s.start()}
 const sfx={ok(){tone(660,.12,'triangle');tone(990,.22,'triangle',.1)},no(){tone(200,.25,'square',0,.08)},pop(){tone(500,.1,'sine',0,.2,1000)},
  win(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',i*.11))},
  car(){[0,.4].forEach(t=>{tone(392,.28,'square',t,.07);tone(494,.28,'square',t,.06)})},
@@ -516,24 +517,306 @@ let VOICE={...DEF};try{Object.assign(VOICE,JSON.parse(localStorage.getItem('ysx-
 function zhVoices(){try{return speechSynthesis.getVoices().filter(v=>/^(zh|cmn)/i.test(v.lang))}catch(e){return[]}}
 function vscore(v){let s=0;const n=v.name;if(/zh[-_]TW/i.test(v.lang))s+=100;else if(/HK|Hant/i.test(v.lang))s+=40;
   if(/Natural|Online|Neural/i.test(n))s+=50;if(/Google/i.test(n))s+=35;if(/Enhanced|Premium|加強|優質/i.test(n))s+=30;if(FEM.test(n))s+=10;if(/Zhiwei|志偉/i.test(n))s-=5;return s}
-function pickVoice(){const vs=zhVoices().sort((a,b)=>vscore(b)-vscore(a));voice=vs.find(v=>v.name===VOICE.name)||vs[0]||null;fillVoices(vs)}
-function fillVoices(vs){const s=document.getElementById('vsel');if(!s)return;s.innerHTML=vs.length?vs.map(v=>`<option value="${v.name.replace(/"/g,'&quot;')}"${voice&&v.name===voice.name?' selected':''}>${v.name.replace(/</g,'&lt;')}${vscore(v)>=150?'（推薦）':''}</option>`).join(''):'<option>這台裝置沒有中文語音</option>'}
+function pickVoice(){const vs=zhVoices().sort((a,b)=>vscore(b)-vscore(a));voice=vs.find(v=>v.name===VOICE.name)||null;fillVoices(vs)}
+function fillVoices(vs){
+  const s=$('vsel');
+  s.replaceChildren(new Option('遊戲內建國語（臺灣）',''));
+  vs.forEach(v=>s.add(new Option(v.name,v.name)));
+  s.value=voice?.name||'';
+  $('vpitch').disabled=!voice;
+}
 function saveVoice(){try{localStorage.setItem('ysx-voice',JSON.stringify(VOICE))}catch(e){}}
-if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=pickVoice}
+if(window.speechSynthesis){speechSynthesis.onvoiceschanged=pickVoice}
 let sayId=0;
 /* who is talking: 't' = 菀庭老師 (inside levels), 'y' = 機器人閱閱 (map) */
 let spk='';
 function speaker(w){if(w===spk)return;spk=w;$('gbot').innerHTML=w==='t'?teacher():bot(C.grn,{w:96});$('who').textContent=w==='t'?'菀庭老師':'機器人閱閱'}
+const clips=new Map([
+ "10點太晚囉，大家早就開始晨間活動了！",
+ "12點太晚了，明天會起不來喔！",
+ "「你偷看卡片了！」「我才沒有！」",
+ "一起把規則說清楚，再玩一次",
+ "上完廁所，要自己擦屁股。",
+ "上小學以後，早上幾點以前，要到學校，而且吃完早餐呢？",
+ "上小學囉！我們來看看，什麼時候起床、什麼時候睡覺呢？",
+ "下課時間很短，要開開心心的玩！玩遊戲吵架了，該怎麼辦呢？",
+ "不在河裡喔，在高高的地方！",
+ "不在石頭下面喔，在高高的地方！",
+ "不是書包喔，是戴在頭上的東西！",
+ "不是衣服喔，是可以吃的水果！",
+ "不是這個喔，再找找看冰淇淋在哪裡？",
+ "不是這個喔，再找找看小貓在哪裡？",
+ "不是這個喔，再找找看小黃鴨在哪裡？",
+ "不是這個喔，再找找看皇冠在哪裡？",
+ "不是這個喔，再找找看紅雨傘在哪裡？",
+ "不是這個喔，老師說的是",
+ "不是這個喔，老師說的是紅色愛心！",
+ "不是這個喔，老師說的是綠色三角形！",
+ "不是這個喔，老師說的是藍色星星！",
+ "不是這個喔，老師說的是黃色圓圈！",
+ "不是鞋子喔，是戴在頭上的東西！",
+ "不是香蕉喔，是紅紅圓圓的水果！",
+ "丟東西會讓大家都不開心喔。",
+ "中午就要吃午餐了，太晚太晚！",
+ "今天想聽哪一個故事呢？點一本書吧！",
+ "仔細看小寶的手旁邊，是一個小袋子喔！",
+ "他的感覺是？",
+ "你和朋友都想玩同一個玩具，怎麼辦？",
+ "你好！我是機器人閱閱，我們一起上小學吧！",
+ "你玩遊戲輸了，好想哭，怎麼辦？",
+ "你聽完森林故事，也答對問題了，好厲害！",
+ "先塗上彩色，再蓋上黑色，最後用手指刮出圖案！",
+ "先塗上彩色，再蓋上黑色，現在用手指在黑色上面刮一刮！",
+ "先把手洗乾淨！",
+ "再想想看喔！",
+ "再看看他的眼睛和嘴巴，好像不是傷心喔。",
+ "再看看他的眼睛和嘴巴，好像不是好奇喔。",
+ "再看看他的眼睛和嘴巴，好像不是害怕喔。",
+ "再看看他的眼睛和嘴巴，好像不是害羞喔。",
+ "再看看他的眼睛和嘴巴，好像不是平靜喔。",
+ "再看看他的眼睛和嘴巴，好像不是快樂喔。",
+ "再看看他的眼睛和嘴巴，好像不是擔心喔。",
+ "再看看他的眼睛和嘴巴，好像不是無聊喔。",
+ "再看看他的眼睛和嘴巴，好像不是生氣喔。",
+ "再看看他的眼睛和嘴巴，好像不是興奮喔。",
+ "再看看他的眼睛和嘴巴，好像不是驕傲喔。",
+ "再看看他的眼睛和嘴巴，好像不是驚訝喔。",
+ "再看看，旁邊有好多賣東西的攤子喔！",
+ "剛剛你生氣了，現在冷靜下來了，可以怎麼說？",
+ "動手推人很危險，要用說的喔！",
+ "午休的時候，要趴在桌上睡覺。",
+ "午餐時間到了！小學的午餐時間不到40分鐘，我們要照順序，一件一件完成喔！",
+ "可以帶安撫娃娃陪我練習趴睡。",
+ "吃飽了，要刷刷牙。",
+ "哇！十顆星星全部拿到了！你已經準備好上小學囉！",
+ "哇！好漂亮的彩虹畫！你也可以在家用蠟筆試試看喔！",
+ "哇，你好聰明！",
+ "哇，你觀察得好仔細！",
+ "哈哈，不會變成貓熊啦！",
+ "哎呀！老師沒有說喔！我們再一次。",
+ "哼！不理你",
+ "嗨！我是機器人閱閱！上小學好好玩，我們一起來闖關，收集十顆星星吧！",
+ "太厲害了！",
+ "太棒了！你又完成一次！",
+ "太棒了！你得到一顆星星！",
+ "太棒了！早睡能幫助長高、少生病，白天上課也更專心！",
+ "太棒了！謝謝你，我們和好了！",
+ "好厲害！老師沒有說，你也沒有被騙！",
+ "好厲害！老師沒有說，你沒有被騙！",
+ "好方法！玩之前先說好規則，大家就不會吵架了！",
+ "娃娃可以陪你練習喔！",
+ "學校不是睡懶覺的地方喔！",
+ "學校跟家裡有點不一樣喔！我說一句話，對的按圈圈，不對的按叉叉！",
+ "完全正確！",
+ "寫功課可以躺在沙發上寫。",
+ "對不起剛剛生氣，我們繼續玩好嗎？",
+ "對了！你聽得好仔細！",
+ "對！他們在市場買東西。",
+ "對！他覺得傷心。傷心的時候，可以說：我需要抱抱。",
+ "對！他覺得好奇。好奇的時候，可以舉手問問題！",
+ "對！他覺得害怕。害怕的時候，可以去找老師或爸爸媽媽幫忙。",
+ "對！他覺得害羞。害羞的時候，可以慢慢來，先說聲：嗨！",
+ "對！他覺得平靜。平靜就是心裡安安靜靜、很舒服。",
+ "對！他覺得快樂。快樂的時候，可以跟好朋友分享喔！",
+ "對！他覺得擔心。擔心的時候，把心裡的話說出來會舒服一點。",
+ "對！他覺得無聊。無聊的時候，可以找一本書來看看！",
+ "對！他覺得生氣。生氣的時候，先深呼吸，再用說的告訴別人。",
+ "對！他覺得興奮。興奮的時候，記得說話音量小一點點喔。",
+ "對！他覺得驕傲。自己完成一件事，就會覺得很驕傲！",
+ "對！他覺得驚訝。驚訝就是：哇！沒想到！",
+ "對！可以準備趴睡枕和小毛巾被，先在家練習！",
+ "對！學會輪流和等待，大家都能玩！",
+ "對！寫字、畫畫、閱讀，要坐在自己的座位上！",
+ "對！小寶在洗綠豆。",
+ "對！所以在家可以先練習蹲蹲看喔！還有一本繪本叫做：你會上學校的廁所嗎？可以跟爸爸媽媽一起看。",
+ "對！是紅帽子。小兔子願意陪小鳥一起找，真是好朋友！",
+ "對！晚上10點前睡覺，說故事、整理書包都要在10點前完成喔！",
+ "對！要說謝謝你！大家一起回到故事屋，開開心心聽故事。故事說完了！",
+ "小學午休是趴在桌上睡的喔！",
+ "小學的廁所大部分是蹲式的喔！",
+ "小學的廁所，大部分是蹲式的。",
+ "小寶和媽媽在哪裡？",
+ "小寶回到家，對媽媽說：媽媽，快點，煮綠豆！你也學小寶說說看！",
+ "小寶在做什麼？",
+ "小寶在水盆旁邊，水花噴出來了喔！",
+ "小寶手上拿著什麼呢？",
+ "小寶手上拿著什麼？",
+ "小朋友好！我是菀庭老師。每一關老師都會陪你，先從第一關開始喔！",
+ "小熊在河邊洗什麼？",
+ "小熊說：我看到紅帽子了！風把它吹到高高的樹上！紅帽子在哪裡呢？",
+ "小牛的聲音是哞哞哞，再聽一次喔！",
+ "小狗的聲音是汪汪汪，再聽一次喔！",
+ "小鳥的什麼東西不見了？",
+ "小鳥要說什麼？",
+ "小鳥說：我的紅帽子不見了！小兔子說：別難過，我陪你一起找！小鳥的什麼東西不見了呢？",
+ "已經恢復建議的聲音囉！",
+ "很棒！願賭服輸，下次再加油！",
+ "想玩哪一關呢？",
+ "想玩哪一關呢？點一點星球上的機器人！",
+ "我們來玩老師說！有說「老師說」才要點；沒有說「老師說」，就按「不動」喔！",
+ "我們來看一個故事：機器人小寶跟媽媽去買綠豆！這是閱閱自己畫的圖，參考繪本《媽媽，買綠豆！》喔。先看一看，再說說看！",
+ "我們來觀察一下，這些小朋友是什麼感覺呢？",
+ "找到了！冰淇淋在這裡！你是厲害的小偵探！",
+ "找到了！小貓在這裡！你是厲害的小偵探！",
+ "找到了！小黃鴨在這裡！你是厲害的小偵探！",
+ "找到了！皇冠在這裡！你是厲害的小偵探！",
+ "找到了！紅帽子就在高高的樹上！",
+ "找到了！紅雨傘在這裡！你是厲害的小偵探！",
+ "找找看，冰淇淋藏在哪裡呢？",
+ "找找看，小貓藏在哪裡呢？",
+ "找找看，小黃鴨藏在哪裡呢？",
+ "找找看，皇冠藏在哪裡呢？",
+ "找找看，紅雨傘藏在哪裡呢？",
+ "排好隊，盛飯菜湯。",
+ "換成天空藍囉！",
+ "換成糖果粉囉！",
+ "換成葡萄紫囉！",
+ "摸摸紅色愛心！",
+ "摸摸綠色三角形！",
+ "摸摸藍色星星！",
+ "摸摸黃色圓圈！",
+ "早上到學校，可以做什麼事情呢？",
+ "早上到學校，可以做什麼？",
+ "早上幾點前要到學校、吃完早餐？",
+ "早上要吃營養的早餐喔！",
+ "早早睡覺有什麼好處？",
+ "早早睡覺，有什麼好處呢？",
+ "早睡早起，就不會遲到喔！",
+ "是誰在叫呢？",
+ "晚上幾點以前，要上床睡覺呢？",
+ "晚上幾點前要上床睡覺？",
+ "最後把桌子整理乾淨，好棒！",
+ "朋友幫忙我們，要記得說出來喔！",
+ "朋友幫忙我們，要說好聽的話喔！",
+ "森林裡有一間故事屋，小兔子在門口看書。忽然，樹上傳來啾啾啾的聲音。是誰在叫呢？",
+ "歡迎來到森林故事屋！耳朵打開，仔細聽故事，等一下要回答問題喔！",
+ "歡迎來到熱鬧的太空市集！各位小偵探，從整張圖看到小細節，找找看藏起來的寶物在哪裡！",
+ "沒錯！上小學要學會自己擦屁股喔！",
+ "沒錯！好專心！",
+ "沒錯！娃娃陪我睡，最安心了！",
+ "沒錯！小寶拿著一袋綠豆。",
+ "沒錯！早上可以晨間運動、閱讀、玩桌遊、聽故事！",
+ "沒錯！給你一個讚！",
+ "照順序點一點，午餐要先做什麼呢？",
+ "牠們走到小河邊，聽到嘩啦啦的聲音，原來是小熊在洗蘋果。小熊在河邊洗什麼呢？",
+ "玩桌遊的時候，朋友說：你偷看卡片了！可是你沒有。怎麼辦？",
+ "用搶的會受傷，可以說：我們輪流好嗎？",
+ "的廁所嗎？",
+ "看一看，小寶和媽媽在哪裡呢？",
+ "看一看，小寶在做什麼呢？",
+ "看看他的臉，他的感覺是什麼呢？",
+ "答對了！8點前到學校，因為一大早有好多活動喔！",
+ "答對了！你聽得好仔細，小熊在洗蘋果！",
+ "答對了！好棒！",
+ "答對了！是一隻小鳥，牠看起來好難過喔！",
+ "紅帽子在哪裡？",
+ "繪本裡的小黑把圖畫弄得黑呼呼的，我們用手指當自動鉛筆，把顏色刮出來吧！",
+ "老師有說喔！要摸摸",
+ "老師有說喔！要摸摸紅色愛心！",
+ "老師有說喔！要摸摸綠色三角形！",
+ "老師有說喔！要摸摸藍色星星！",
+ "老師有說喔！要摸摸黃色圓圈！",
+ "老師給你一個提示，冰淇淋就在圈圈裡面喔！",
+ "老師給你一個提示，小貓就在圈圈裡面喔！",
+ "老師給你一個提示，小黃鴨就在圈圈裡面喔！",
+ "老師給你一個提示，皇冠就在圈圈裡面喔！",
+ "老師給你一個提示，看看發亮的這一個！",
+ "老師給你一個提示，紅雨傘就在圈圈裡面喔！",
+ "老師說：摸摸紅色愛心！",
+ "老師說：摸摸綠色三角形！",
+ "老師說：摸摸藍色星星！",
+ "老師說：摸摸黃色圓圈！",
+ "耳朵好靈！",
+ "自己專心吃，大約20分鐘吃完喔！",
+ "要坐在自己的座位上寫喔！",
+ "要學會自己擦屁股喔！",
+ "要有規律的作息，才會有精神喔！",
+ "說出對不起，就能和好喔！",
+ "說得好完整，好棒！",
+ "說得真好！",
+ "說說看，小寶洗綠豆的時候，水怎麼了？他的心情怎麼樣？",
+ "說說看，市場裡你還看到了什麼？可以用「我看到了……」來說喔！",
+ "說：下次我再加油！",
+ "謝謝你！",
+ "走開！",
+ "輪流玩，我先等一下",
+ "這裡沒有水喔，再看一看！",
+ "遊戲輸了，好想哭……",
+ "還不是這個喔，想想看要先做什麼？",
+ "長頸鹿伸出長長的脖子，把紅帽子拿下來，還給小鳥。這時候，小鳥要說什麼呢？",
+ "飯不餵，自己吃"
+].map((text,i)=>[text,'voice/'+(i+1)+'.mp3']));
+const player=new Audio();
+let active=null;
+function hush(){if(active)active.stop()}
 function say(t,w){
+  const previous=active;
+  const waiting=previous?.text===t?previous.waiting.splice(0):[];
+  hush();
   speaker(w||($('game').style.display==='block'?'t':'y'));
-  lastSay=t;$('say').textContent=t;const g=$('gbot');g.classList.add('talk');const id=++sayId;
-  return new Promise(res=>{
-    let done=false;const end=()=>{if(done)return;done=true;if(id===sayId)g.classList.remove('talk');res()};
-    if(muted||!('speechSynthesis' in window)){setTimeout(end,Math.min(2600,500+t.length*120));return}
-    try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[～~]/g,'，').replace(/[「」《》]/g,''));u.lang='zh-TW';if(voice)u.voice=voice;u.rate=VOICE.rate;u.pitch=VOICE.pitch;u.volume=1;u.onend=end;u.onerror=end;speechSynthesis.speak(u);setTimeout(end,2000+t.length*430)}catch(e){end()}
+  lastSay=t;$('say').textContent=t;
+  const g=$('gbot');g.classList.add('talk');++sayId;
+  return new Promise(resolve=>{
+    waiting.push(resolve);
+    let timer,utterance;
+    const job=active={text:t,waiting,stop:end};
+    function clean(){
+      clearTimeout(timer);
+      player.onended=player.onerror=player.onplaying=null;
+      player.pause();
+      if(utterance){
+        utterance.onstart=utterance.onend=utterance.onerror=null;
+        utterance=null;
+        try{speechSynthesis.cancel()}catch{}
+      }
+    }
+    function end(){
+      if(active!==job)return;
+      active=null;clean();g.classList.remove('talk');
+      waiting.forEach(done=>done());
+    }
+    function later(fn,ms){
+      clearTimeout(timer);
+      timer=setTimeout(()=>{if(active===job)fn()},ms);
+    }
+    const hint='老師給你一個提示，看看發亮的這一個！';
+    const parts=!clips.has(t)&&t.endsWith(hint)?[t.slice(0,-hint.length),hint]:[t];
+    const options=VOICE.name&&voice?[speak,play]:[play,speak];
+    function next(){
+      if(active!==job)return;
+      clean();
+      if(muted||!options.length){
+        if(!muted)$('vbtn').textContent='⚠️ 語音無法播放，請試聽';
+        later(end,Math.min(3000,500+t.length*120));return;
+      }
+      try{options.shift()()}catch{next()}
+    }
+    function started(){
+      $('vbtn').textContent='🎙️ 聲音設定';
+      later(end,4000+t.length*750);
+    }
+    function play(){
+      if(!parts.every(p=>clips.has(p)))return next();
+      const src=clips.get(parts.shift());
+      player.src=src;
+      player.playbackRate=VOICE.rate/DEF.rate;
+      player.onplaying=started;
+      player.onended=()=>parts.length?play():end();
+      player.onerror=next;
+      later(next,6000);
+      player.play().catch(()=>{if(active===job&&player.onerror===next)next()});
+    }
+    function speak(){
+      if(!window.speechSynthesis)return next();
+      const u=utterance=new SpeechSynthesisUtterance(t.replace(/[～~]/g,'，').replace(/[「」《》]/g,''));
+      u.lang=voice?.lang||'zh-TW';if(voice)u.voice=voice;
+      u.rate=VOICE.rate;u.pitch=VOICE.pitch;
+      u.onstart=started;u.onend=end;u.onerror=next;
+      later(next,3500);speechSynthesis.speak(u);
+    }
+    next();
   });
 }
-
 /* ---------- state ---------- */
 let stars={};
 const hot=window.claude?.hot;
@@ -561,7 +844,7 @@ async function quiz(c,qs){
       if(o.ok){lock=true;b.classList.remove('hint');b.classList.add('ok');sfx.ok();q.win&&q.win(c.area);await say(q.yes||pick(praise));if(c.dead())return;if(q.talk){await talk(c,q.talk);if(c.dead())return}dot(k);k++;setTimeout(next,350)}
       else{b.classList.add('no');sfx.no();setTimeout(()=>b.classList.remove('no'),600);const w=o.why||q.hint||'再想想看喔！';if(++miss===2){c.area.querySelectorAll('.opt').forEach(x=>q.o[x.dataset.j].ok&&x.classList.add('hint'));say(w+'老師給你一個提示，看看發亮的這一個！')}else say(w)}
     });
-    replay=()=>{q.play&&q.play();setTimeout(()=>say(q.q),q.play?900:0)};
+    replay=()=>{q.play&&q.play();setTimeout(()=>{if(!c.dead())say(q.q)},q.play?900:0)};
     if(q.play){q.play();await new Promise(r=>setTimeout(r,1000));if(c.dead())return}
     say(q.q);
   };
@@ -614,7 +897,7 @@ function fables(){
 }
 let fclose=null;
 function openFable(w,j,back){
-  if('speechSynthesis' in window)speechSynthesis.cancel();typeof hush==='function'&&hush();
+  hush();
   const n=fstars().length,ding=w.reward,box=$('fable');
   try{w.eval('audio').muted=muted}catch(e){}
   if(muted)w.reward=()=>{};
@@ -772,7 +1055,7 @@ const LV=[
     if(clear/n>.25){done=true;dot(0);await say('哇！好漂亮的彩虹畫！你也可以在家用蠟筆試試看喔！');if(!c.dead())finish()}};
   $('redo').onclick=()=>{paint();sfx.pop()};
   replay=()=>say('先塗上彩色，再蓋上黑色，最後用手指刮出圖案！');
-  setTimeout(()=>say('先塗上彩色，再蓋上黑色，現在用手指在黑色上面刮一刮！'),200);
+  setTimeout(()=>!c.dead()&&say('先塗上彩色，再蓋上黑色，現在用手指在黑色上面刮一刮！'),200);
  }},
 /* 10 */{name:'看圖說說看',sub:'說的習慣：說畫、說話',c:C.sal,t:2,
  intro:'我們來看一個故事：機器人小寶跟媽媽去買綠豆！這是閱閱自己畫的圖，參考繪本《媽媽，買綠豆！》喔。先看一看，再說說看！',
@@ -794,7 +1077,7 @@ function drawMap(){
   document.querySelectorAll('.st').forEach(b=>b.onclick=()=>{A();sfx.pop();start(+b.dataset.i)});
   score();
 }
-function showMap(){tok++;replay=null;document.body.classList.remove('play');$('game').style.display='none';$('map').style.display='';$('win').classList.remove('show');drawMap();window.scrollTo({top:0,behavior:'smooth'})}
+function showMap(){tok++;hush();replay=null;document.body.classList.remove('play');$('game').style.display='none';$('map').style.display='';$('win').classList.remove('show');drawMap();window.scrollTo({top:0,behavior:'smooth'})}
 function start(i){
   curLv=i;const c=ctx();const l=LV[i];
   document.body.classList.add('play');$('map').style.display='none';$('game').style.display='block';$('win').classList.remove('show');
@@ -861,7 +1144,7 @@ $('wmap').onclick=()=>{showMap();say('想玩哪一關呢？')};
 $('wnext').onclick=()=>start(curLv+1);
 $('again').onclick=()=>{A();replay?replay():say(lastSay)};
 $('go').onclick=async()=>{A();sfx.win();$('startWrap').style.display='none';const p=say('嗨！我是機器人閱閱！上小學好好玩，我們一起來闖關，收集十顆星星吧！'),id=sayId;await p;if(id===sayId)say('小朋友好！我是菀庭老師。每一關老師都會陪你，先從第一關開始喔！','t')};
-$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇 聲音關':'🔊 聲音開';$('mute').setAttribute('aria-pressed',muted);if(muted&&'speechSynthesis' in window)speechSynthesis.cancel()};
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇 聲音關':'🔊 聲音開';$('mute').setAttribute('aria-pressed',muted);if(muted){hush();effects?.disconnect();effects=null}else{A();if(lastSay)say(lastSay,spk);else sfx.pop()}};
 /* 聲音設定 */
 const syncV=()=>{$('vrate').value=VOICE.rate;$('vpitch').value=VOICE.pitch;$('vrv').textContent=(+VOICE.rate).toFixed(2);$('vpv').textContent=(+VOICE.pitch).toFixed(2)};
 /* colour skins */
@@ -873,10 +1156,10 @@ $('vsel').onchange=e=>{VOICE.name=e.target.value;pickVoice();saveVoice();say('�
 $('vrate').oninput=e=>{VOICE.rate=+e.target.value;syncV();saveVoice()};
 $('vpitch').oninput=e=>{VOICE.pitch=+e.target.value;syncV();saveVoice()};
 $('vrate').onchange=$('vpitch').onchange=()=>say('你好！我是機器人閱閱，我們一起上小學吧！','y');
-$('vtest').onclick=()=>say('你好！我是機器人閱閱，我們一起上小學吧！','y');
+$('vtest').onclick=()=>{if(muted)$('mute').click();A();return say('你好！我是機器人閱閱，我們一起上小學吧！','y')};
 $('vdef').onclick=()=>{VOICE={...DEF};pickVoice();syncV();saveVoice();say('已經恢復建議的聲音囉！')};
 $('vok').onclick=()=>$('vset').classList.remove('show');
-if('speechSynthesis' in window)pickVoice();
+pickVoice();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('vset').classList.remove('show')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('game').style.display==='block')showMap()});
 
