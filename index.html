@@ -7,7 +7,7 @@
 <meta name="claude:search" content="給準備上小學的孩子玩的機器人闖關遊戲，有語音朗讀和動畫。十個關卡練習作息時間、午餐順序、蹲式廁所與午睡、辨認情緒、玩遊戲吵架怎麼辦、聽森林故事、老師說、找一找、刮畫和看繪本說話。畫面是粉嫩色的卡通機器人地圖，過關會得到星星。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* always the bright skins: a dark page hides the pastel colours made for children */
 :root{color-scheme:light;
@@ -173,7 +173,7 @@ header h1,header h1 small{text-shadow:0 2px 0 rgba(0,0,0,.22)}
 .win .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .win .row button{border:4px solid var(--line);border-radius:16px;padding:10px 20px;font-weight:900;font-size:20px;background:var(--mus);box-shadow:0 4px 0 var(--line)}
 .win .row button.sec{background:var(--bg)}
-.vbox{text-align:left}.vbox h3{text-align:center}
+.win .vbox{text-align:left;max-height:90dvh;overflow:auto}.vbox h3{text-align:center}
 .vbox label{display:block;font-weight:900;margin:14px 0 6px}
 .vbox select{width:100%;font:16px "Noto Sans TC",sans-serif;min-height:44px;border:3px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--bg);color:var(--ink)}
 .vbox input[type=range]{width:100%;height:32px;accent-color:var(--sal)}
@@ -281,10 +281,11 @@ z-y{--o:.3em}z-y[n="1"]{--o:-.2em}z-y[n="3"]{--o:.8em}
 <div id="fable" role="dialog" aria-label="森林故事"><button id="fback">← 回森林書架</button><iframe id="fframe" title="森林故事屋"></iframe></div>
 <div class="win" id="vset" role="dialog" aria-label="聲音設定"><div class="box vbox"><h3>聲音設定</h3>
   <label for="vsel">選擇朗讀聲音</label><select id="vsel"></select>
+  <div class="row"><button class="sec" id="vtest">▶ 聽閱閱</button><button class="sec" id="vteacher">▶ 聽老師</button></div>
   <label for="vrate">說話速度 <span id="vrv"></span></label><input type="range" id="vrate" min="0.6" max="1.2" step="0.05">
   <label for="vpitch">音調高低（裝置語音適用） <span id="vpv"></span></label><input type="range" id="vpitch" min="0.8" max="1.5" step="0.05">
-  <div class="row"><button class="sec" id="vdef">恢復建議值</button><button class="sec" id="vtest">▶ 試聽</button><button id="vok">完成</button></div>
-  <p class="note">內建國語可調整語速。選擇裝置語音後也能調整音調。按「試聽」會開啟聲音。</p></div></div>
+  <div class="row"><button class="sec" id="vdef">恢復建議值</button><button id="vok">完成</button></div>
+  <p class="note">選「遊戲配音」可聽兩個角色的聲音。若改用裝置語音，兩個角色都會使用你選的聲音。試聽時會解除靜音。</p></div></div>
 
 <script>
 {
@@ -513,19 +514,19 @@ let voice=null,lastSay='',replay=null;
    音調只微調：拉太高會像卡通變聲，反而不自然。 */
 const FEM=/HsiaoChen|HsiaoYu|Hanhan|Yating|Meijia|美佳|曉臻|曉雨|female|女/i;
 const DEF={rate:.9,pitch:1.1,name:''};
-let VOICE={...DEF};try{Object.assign(VOICE,JSON.parse(localStorage.getItem('ysx-voice'))||{})}catch(e){}
+let VOICE={...DEF};try{Object.assign(VOICE,JSON.parse(localStorage.getItem('ysx-voice-cast-v1'))||{})}catch(e){}
 function zhVoices(){try{return speechSynthesis.getVoices().filter(v=>/^(zh|cmn)/i.test(v.lang))}catch(e){return[]}}
 function vscore(v){let s=0;const n=v.name;if(/zh[-_]TW/i.test(v.lang))s+=100;else if(/HK|Hant/i.test(v.lang))s+=40;
   if(/Natural|Online|Neural/i.test(n))s+=50;if(/Google/i.test(n))s+=35;if(/Enhanced|Premium|加強|優質/i.test(n))s+=30;if(FEM.test(n))s+=10;if(/Zhiwei|志偉/i.test(n))s-=5;return s}
 function pickVoice(){const vs=zhVoices().sort((a,b)=>vscore(b)-vscore(a));voice=vs.find(v=>v.name===VOICE.name)||null;fillVoices(vs)}
 function fillVoices(vs){
   const s=$('vsel');
-  s.replaceChildren(new Option('遊戲內建國語（臺灣）',''));
+  s.replaceChildren(new Option('閱閱與菀庭老師（遊戲配音）',''));
   vs.forEach(v=>s.add(new Option(v.name,v.name)));
   s.value=voice?.name||'';
   $('vpitch').disabled=!voice;
 }
-function saveVoice(){try{localStorage.setItem('ysx-voice',JSON.stringify(VOICE))}catch(e){}}
+function saveVoice(){try{localStorage.setItem('ysx-voice-cast-v1',JSON.stringify(VOICE))}catch(e){}}
 if(window.speechSynthesis){speechSynthesis.onvoiceschanged=pickVoice}
 let sayId=0;
 /* who is talking: 't' = 菀庭老師 (inside levels), 'y' = 機器人閱閱 (map) */
@@ -745,7 +746,7 @@ const clips=new Map([
  "還不是這個喔，想想看要先做什麼？",
  "長頸鹿伸出長長的脖子，把紅帽子拿下來，還給小鳥。這時候，小鳥要說什麼呢？",
  "飯不餵，自己吃"
-].map((text,i)=>[text,'voice/'+(i+1)+'.mp3']));
+].map((text,i)=>[text,'voice/'+(i+1)+'.mp3?cast=1']));
 const player=new Audio();
 let active=null;
 function hush(){if(active)active.stop()}
@@ -795,16 +796,21 @@ function say(t,w){
       $('vbtn').textContent='🎙️ 聲音設定';
       later(end,4000+t.length*750);
     }
-    function play(){
+    function play(retried=false){
       if(!parts.every(p=>clips.has(p)))return next();
-      const src=clips.get(parts.shift());
-      player.src=src;
+      const src=clips.get(parts[0]);
+      player.src=retried?src+'&retry=1':src;
       player.playbackRate=VOICE.rate/DEF.rate;
       player.onplaying=started;
-      player.onended=()=>parts.length?play():end();
-      player.onerror=next;
-      later(next,6000);
-      player.play().catch(()=>{if(active===job&&player.onerror===next)next()});
+      player.onended=()=>{parts.shift();parts.length?play():end()};
+      const failed=()=>{
+        if(active!==job||player.onerror!==failed)return;
+        if(retried||src.startsWith('data:'))return next();
+        clean();later(()=>play(true),300);
+      };
+      player.onerror=failed;
+      later(failed,5000);
+      player.play().catch(failed);
     }
     function speak(){
       if(!window.speechSynthesis)return next();
@@ -1094,7 +1100,7 @@ function finish(){
   $('wbud').innerHTML=all?bud(0)+bud(1)+teacher()+bud(3)+bud(4):bud(i)+teacher();
   const msg=all?'哇！十顆星星全部拿到了！你已經準備好上小學囉！':first?`太棒了！你得到一顆星星！`:'太棒了！你又完成一次！';
   $('wtext').textContent=msg;$('wnext').style.display=i<LV.length-1?'':'none';
-  $('win').classList.add('show');say(msg);
+  $('win').classList.add('show');say(msg,'y');
 }
 function confetti(n){const cs=Object.values(C);for(let i=0;i<n;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=pick(cs);d.style.animationDuration=1.8+Math.random()*1.8+'s';d.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}}
 
@@ -1142,14 +1148,14 @@ const _ok=sfx.ok,_no=sfx.no,_pop=sfx.pop;sfx.ok=()=>{_ok();react('yay')};sfx.pop
 $('back').onclick=()=>{sfx.pop();showMap();say('想玩哪一關呢？點一點星球上的機器人！')};
 $('wmap').onclick=()=>{showMap();say('想玩哪一關呢？')};
 $('wnext').onclick=()=>start(curLv+1);
-$('again').onclick=()=>{A();replay?replay():say(lastSay)};
+$('again').onclick=()=>{A();replay?replay():lastSay?say(lastSay,spk):$('go').click()};
 $('go').onclick=async()=>{A();sfx.win();$('startWrap').style.display='none';const p=say('嗨！我是機器人閱閱！上小學好好玩，我們一起來闖關，收集十顆星星吧！'),id=sayId;await p;if(id===sayId)say('小朋友好！我是菀庭老師。每一關老師都會陪你，先從第一關開始喔！','t')};
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇 聲音關':'🔊 聲音開';$('mute').setAttribute('aria-pressed',muted);if(muted){hush();effects?.disconnect();effects=null}else{A();if(lastSay)say(lastSay,spk);else sfx.pop()}};
 /* 聲音設定 */
 const syncV=()=>{$('vrate').value=VOICE.rate;$('vpitch').value=VOICE.pitch;$('vrv').textContent=(+VOICE.rate).toFixed(2);$('vpv').textContent=(+VOICE.pitch).toFixed(2)};
 /* colour skins */
 const setSkin=k=>{document.documentElement.dataset.skin=k;document.querySelectorAll('.skins button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.skin===k));try{localStorage.setItem('ysx-skin',k)}catch(e){}};
-document.querySelectorAll('.skins button').forEach(b=>b.onclick=()=>{A();sfx.pop();setSkin(b.dataset.skin);say({candy:'換成糖果粉囉！',sky:'換成天空藍囉！',grape:'換成葡萄紫囉！'}[b.dataset.skin])});
+document.querySelectorAll('.skins button').forEach(b=>b.onclick=()=>{A();sfx.pop();setSkin(b.dataset.skin);say({candy:'換成糖果粉囉！',sky:'換成天空藍囉！',grape:'換成葡萄紫囉！'}[b.dataset.skin],'y')});
 let sk='candy';try{sk=localStorage.getItem('ysx-skin')||'candy'}catch(e){}setSkin(sk);
 $('vbtn').onclick=()=>{A();pickVoice();syncV();$('vset').classList.add('show')};
 $('vsel').onchange=e=>{VOICE.name=e.target.value;pickVoice();saveVoice();say('你好！我是機器人閱閱，我們一起上小學吧！','y')};
@@ -1157,7 +1163,8 @@ $('vrate').oninput=e=>{VOICE.rate=+e.target.value;syncV();saveVoice()};
 $('vpitch').oninput=e=>{VOICE.pitch=+e.target.value;syncV();saveVoice()};
 $('vrate').onchange=$('vpitch').onchange=()=>say('你好！我是機器人閱閱，我們一起上小學吧！','y');
 $('vtest').onclick=()=>{if(muted)$('mute').click();A();return say('你好！我是機器人閱閱，我們一起上小學吧！','y')};
-$('vdef').onclick=()=>{VOICE={...DEF};pickVoice();syncV();saveVoice();say('已經恢復建議的聲音囉！')};
+$('vteacher').onclick=()=>{if(muted)$('mute').click();A();return say('小朋友好！我是菀庭老師。每一關老師都會陪你，先從第一關開始喔！','t')};
+$('vdef').onclick=()=>{VOICE={...DEF};pickVoice();syncV();saveVoice();say('已經恢復建議的聲音囉！','y')};
 $('vok').onclick=()=>$('vset').classList.remove('show');
 pickVoice();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('vset').classList.remove('show')});
