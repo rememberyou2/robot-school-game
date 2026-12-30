@@ -1185,7 +1185,7 @@ $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇 聲音關'
 const syncV=()=>{$('vrate').value=VOICE.rate;$('vpitch').value=VOICE.pitch;$('vrv').textContent=(+VOICE.rate).toFixed(2);$('vpv').textContent=(+VOICE.pitch).toFixed(2)};
 /* colour skins */
 const setSkin=k=>{document.documentElement.dataset.skin=k;document.querySelectorAll('.skins button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.skin===k));try{localStorage.setItem('ysx-skin',k)}catch(e){}};
-document.querySelectorAll('.skins button').forEach(b=>b.onclick=()=>{A();sfx.pop();setSkin(b.dataset.skin);say({candy:'換成糖果粉囉！',sky:'換成天空藍囉！',grape:'換成葡萄紫囉！'}[b.dataset.skin],'y')});
+document.querySelectorAll('.skins button').forEach(b=>b.onclick=()=>{A();sfx.pop();setSkin(b.dataset.skin)});
 let sk='candy';try{sk=localStorage.getItem('ysx-skin')||'candy'}catch(e){}setSkin(sk);
 $('vbtn').onclick=()=>{A();pickVoice();syncV();$('vset').classList.add('show')};
 $('vsel').onchange=e=>{VOICE.name=e.target.value;pickVoice();saveVoice();say('你好！我是機器人閱閱，我們一起上小學吧！','y')};
