@@ -120,11 +120,20 @@ header h1,header h1 small{text-shadow:0 2px 0 rgba(0,0,0,.22)}
 .vis svg.cover{width:150px;transform:rotate(-3deg);filter:drop-shadow(5px 5px 0 #3a4250)}
 .fshelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:12px}
 .fcard{display:flex;container-type:inline-size;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;background:var(--bg);border:4px solid var(--line);border-radius:20px;padding:10px;font-size:19px;font-weight:900;line-height:1.4;text-align:center;color:inherit;text-decoration:none;box-shadow:0 5px 0 var(--line);transition:transform .15s}
-.fcard .fpic{flex:0 0 26%;max-width:136px}
-.fcard>span:last-child{writing-mode:horizontal-tb;direction:ltr;white-space:nowrap;flex:1 0 auto;text-align:left;font-size:min(19px,4.1cqi)}
-@container (max-width:339px){
-  .fcard .fpic{flex-basis:112px}
-  .fcard>span:last-child{flex-basis:100%;text-align:center;font-size:min(18px,5.65cqi)}
+.fcard .fpic{flex:0 0 min(34%,180px)}
+.fcard>span:last-child{writing-mode:horizontal-tb;direction:ltr;white-space:nowrap;flex:1 0 auto;font-size:27px;line-height:1.65;text-align:center}
+.fcard z-w{font-size:1em}
+.zy .fcard z-y{padding-right:.88em}
+.zy .fcard z-y::before,.zy .fcard z-y::after{font-size:.45em}
+@container (max-width:490px){
+  .fcard .fpic{flex-basis:clamp(146px,50%,182px)}
+  .fcard>span:last-child{flex-basis:100%;font-size:min(27px,calc(97cqi / var(--letters,6)))}
+  .zy .fcard>span:last-child{font-size:min(27px,calc(52cqi / var(--letters,6)))}
+}
+@media(max-width:560px){
+  main:has(.fshelf){padding-inline:6px}
+  .stage:has(.fshelf){padding-inline:6px}
+  .fcard{padding-inline:4px;gap:5px}
 }
 .fcard:hover{transform:translateY(-4px)}
 .fpic{position:relative;display:block;width:100%;aspect-ratio:8/5;border-radius:12px;overflow:hidden;background:#dff3fb}.fpic svg{width:100%;height:100%;display:block}.fpic em{position:absolute;right:4px;top:2px;font-size:24px;font-style:normal}.fpic i{font-size:60px;font-style:normal}
@@ -1013,7 +1022,7 @@ const LV=[
   /* bookshelf: the short story above + the ten fables of 張菀庭老師's 森林故事屋 (sister site, opened inside the game) */
   dots(0);
   const ask=()=>say('今天想聽哪一個故事呢？點一本書吧！');
-  const card=(j,t,pic)=>`<button class="fcard" data-b="${j}"><span class="fpic">${pic}</span><span>${t}</span></button>`;
+  const card=(j,t,pic)=>`<button class="fcard" data-b="${j}" style="--letters:${Array.from(t).length}"><span class="fpic">${pic}</span><span>${t}</span></button>`;
   c.area.innerHTML=`<p class="qtxt">森林書架</p><div class="fshelf">${card(-1,'小鳥的紅帽子',forest(5).replace('scene fst','').replace('class="rev"',''))}</div>`;
   const sh=c.area.querySelector('.fshelf');
   sh.querySelector('button').onclick=()=>{sfx.pop();own()};
