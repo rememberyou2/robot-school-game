@@ -47,6 +47,14 @@ main{max-width:1100px;margin:auto;padding:18px 16px 40px}
 .band.b1{background:var(--b1)}.band.b2{background:var(--b2)}
 .stripe{height:12px;background:var(--stripe);border-bottom:3px solid var(--line)}
 header h1 .nw{white-space:nowrap}
+/* title on the left, school and teachers on its right (map page) */
+body:not(.play) header h1{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:10px clamp(20px,5vw,56px)}
+body:not(.play) header .ttl{flex:0 1 auto}
+body:not(.play) header .ttl .nw{display:block}
+header h1 .cred small{margin-top:0;line-height:1.35;opacity:1}
+body:not(.play) header .cred small{font-size:clamp(18px,2.4vw,26px)}
+body:not(.play) header .cred small.by{font-size:clamp(21px,3vw,32px);letter-spacing:.03em}
+body:not(.play) header .by .nw{display:block}
 header h1,header h1 small{text-shadow:0 2px 0 rgba(0,0,0,.22)}
 .skins{gap:8px;padding:6px 12px}
 .skins button{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);box-shadow:none}
@@ -187,7 +195,7 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 30px}
 .go,.talkbox button,.win .row button:not(.sec),.slot.fill,.opt.ok,.shape.ok,.steps span.on,.buddy .cheer{color:var(--line)}
 /* inside a level: small header so the question fits on the first screen */
 .play header{padding-bottom:12px}.play .parade,.play header h1 small:not(.by){display:none}
-.play header h1{font-size:clamp(22px,3.4vw,30px)}.play header h1 small.by{font-size:14px}
+.play header h1{font-size:clamp(22px,3.4vw,30px)}.play header h1 small.by{font-size:16px}
 .play #vbtn{display:none}.play main{padding-top:10px}.play .guide{margin-bottom:6px}.play .stwrap{margin-top:44px}.play .top{padding-right:130px}
 .play .buddy{top:-80px}
 /* teacher */
@@ -254,7 +262,7 @@ z-y{--o:.3em}z-y[n="1"]{--o:-.2em}z-y[n="3"]{--o:.8em}
 <header>
   <div class="parade" id="parade"></div>
   <div class="hwrap">
-    <h1><span class="nw">幼小銜接</span> <span class="nw">閱早閱放心</span><small>機器人小學堂 · 上小學闖關遊戲</small><small class="by">河濱國小　張儷齡老師、張菀庭老師</small></h1>
+    <h1><span class="ttl"><span class="nw">幼小銜接</span> <span class="nw">閱早閱放心</span></span> <span class="cred"><small>機器人小學堂 · 上小學闖關遊戲</small> <small class="by"><span class="nw">高雄市 河濱國小</span> <span class="nw">張儷齡老師、張菀庭老師</span></small></span></h1>
     <div class="pill" aria-label="星星數"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.1l1.5-7L2 9.3l7-.8z" fill="#f2c14e" stroke="#3a4250" stroke-width="1.6" stroke-linejoin="round"/></svg><span id="score">0</span> / 10</div>
     <button class="pill" id="mute" aria-pressed="false">🔊 聲音開</button>
     <button class="pill" id="zybtn" aria-pressed="true">ㄅ 注音開</button>
@@ -277,7 +285,7 @@ z-y{--o:.3em}z-y[n="1"]{--o:-.2em}z-y[n="3"]{--o:.8em}
     <div class="stwrap"><div class="buddy" id="buddy"></div><div class="stage" id="stage"></div></div>
   </section>
 </main>
-<footer><div class="walk" id="walk"></div>原作：河濱國小 張儷齡老師、張菀庭老師《幼小銜接 閱早閱放心》家長講座 · 本遊戲依講座內容改編，圖畫皆為自製 · 建議爸爸媽媽陪孩子一起玩</footer>
+<footer><div class="walk" id="walk"></div>原作：高雄市河濱國小 張儷齡老師、張菀庭老師《幼小銜接 閱早閱放心》家長講座 · 本遊戲依講座內容改編，圖畫皆為自製 · 建議爸爸媽媽陪孩子一起玩</footer>
 <div class="win" id="win"><div class="box"><div class="wbud" id="wbud"></div><svg class="bigstar" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.1l1.5-7L2 9.3l7-.8z" fill="#f2c14e" stroke="#3a4250" stroke-width="1.2" stroke-linejoin="round"/></svg><h3 id="wtitle">過關囉！</h3><p id="wtext"></p><div class="row"><button class="sec" id="wmap">回地圖</button><button id="wnext">下一關 →</button></div></div></div>
 <div id="fable" role="dialog" aria-label="森林故事"><button id="fback">← 回森林書架</button><iframe id="fframe" title="森林故事屋"></iframe></div>
 <div class="win" id="vset" role="dialog" aria-label="聲音設定"><div class="box vbox"><h3>聲音設定</h3>
