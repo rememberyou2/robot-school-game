@@ -55,6 +55,10 @@ header h1 .cred small{margin-top:0;line-height:1.35;opacity:1}
 body:not(.play) header .cred small{font-size:clamp(18px,2.4vw,26px)}
 body:not(.play) header .cred small.by{font-size:clamp(21px,3vw,32px);letter-spacing:.03em}
 body:not(.play) header .by .nw{display:block}
+/* wide screens: title | game name | school and teachers, all in one row */
+@media(min-width:960px){body:not(.play) header h1{flex-wrap:nowrap;gap:clamp(18px,2.4vw,44px)}
+body:not(.play) header .cred{display:flex;align-items:center;gap:clamp(18px,2.4vw,44px)}
+body:not(.play) header .cred small{white-space:nowrap;font-size:clamp(18px,2.1vw,26px)}}
 header h1,header h1 small{text-shadow:0 2px 0 rgba(0,0,0,.22)}
 .skins{gap:8px;padding:6px 12px}
 .skins button{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);box-shadow:none}
