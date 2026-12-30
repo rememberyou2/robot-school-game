@@ -278,6 +278,15 @@ z-y{--o:.3em}z-y[n="1"]{--o:-.2em}z-y[n="3"]{--o:.8em}
 .who{left:86px}.again{position:absolute;top:-26px;right:10px;width:44px;height:44px}
 .grid{grid-template-columns:1fr}.st{display:grid;grid-template-columns:84px 1fr;column-gap:14px;padding:18px 14px 12px;text-align:left;justify-items:start}.st .bot{grid-row:1/3;width:80px}
 .win h3{font-size:30px}.win .box{padding:20px 16px}}
+/* level cards side by side: friend on the left, words on one line from left to right */
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.st{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:16px;row-gap:8px;align-content:center;align-items:center;justify-items:start;text-align:left;padding:22px 16px 14px;}
+.st .bot{grid-row:1/3;width:92px}.st .pal{align-self:end}.st>span:last-child{align-self:start}
+.st b,.st em{white-space:nowrap}
+.st:last-child:nth-child(odd){grid-column:1/-1}
+@media(min-width:1040px){.st .bot{width:100px}.st b{font-size:26px}.st em{font-size:17px}}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+@media(max-width:560px){.band{padding-left:10px;padding-right:10px}.st{column-gap:10px;padding:20px 8px 12px}.st .bot{width:58px}.st b{font-size:clamp(12px,4.1vw,21px)}.st em{white-space:normal;font-size:14px}}
 </style>
 </head>
 <body>
