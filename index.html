@@ -263,7 +263,7 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 30px}
 .opts{gap:12px}.opt:not(.big){flex-direction:row;gap:12px;padding:10px 14px}.opt .pic{font-size:42px}.opts:has(.big){grid-template-columns:1fr 1fr}.vis{min-height:80px;margin-bottom:10px}}
 /* 國字 + 注音: one format everywhere. Every character is the same cell:
    character 1em | symbols .36em, centred | tone mark in its own column, neutral dot on top */
-z-w{font-family:"LXGW WenKai TC","Noto Sans TC",cursive;font-weight:700;font-size:1.2em}
+z-w{font-family:"LXGW WenKai TC","Noto Sans TC",cursive;font-weight:700;font-size:1.32em}
 z-n{white-space:nowrap}
 .zy z-y{display:inline-block;position:relative;padding-right:.76em}
 .zy z-y::after,.zy z-y::before{position:absolute;top:50%;font:700 .36em/1 "Noto Sans TC",system-ui,sans-serif;pointer-events:none;letter-spacing:0;white-space:nowrap;text-shadow:none}
@@ -287,9 +287,18 @@ z-y{--o:.3em}z-y[n="1"]{--o:-.2em}z-y[n="3"]{--o:.8em}
 .pals{display:flex;justify-content:space-evenly;align-items:flex-end;padding:0 6px 6px;min-width:0}
 .pals svg{width:21%;max-width:98px;height:auto;animation:bob 2.2s ease-in-out infinite}.pals svg:nth-child(even){animation-delay:-1.1s}
 @media(max-width:1000px){.pals{display:none}}
-@media(min-width:1100px){.st .bot{width:100px}.st b{font-size:25px}.st em{font-size:17px}}
+@media(min-width:1001px){.play .top{padding-right:110px}.play .top h2{font-size:31px;white-space:nowrap}.play .top h2.long{font-size:29px}}
+@media(min-width:1001px) and (max-width:1099px){.play .top h2,.play .top h2.long{font-size:2.5vw}}
+@media(min-width:561px) and (max-width:1000px){.play .top{padding-right:0}.play .top h2{flex:1 1 100%;order:3;padding-right:110px;font-size:clamp(22px,3.7vw,31px)}.play .top .dots{margin-left:auto}}
+@media(min-width:1001px){.st{column-gap:10px;padding-left:10px;padding-right:8px}.st .bot{width:86px}}
+@media(min-width:1100px){.st b{font-size:25px}.st em{font-size:17px}}
+/* header and footer have no zhuyin wrapper, so enlarge them here by the same step */
+header .pill{font-size:1.1em}footer{font-size:15px}
+@media(min-width:1100px){body:not(.play) header h1{font-size:52px}body:not(.play) header .cred .game{font-size:43px}body:not(.play) header .cred small.by{font-size:34px}}
+@media(max-width:560px){body:not(.play) header h1{font-size:33px}body:not(.play) header .cred small.by{font-size:23px}}
 @media(max-width:1000px){.grid{grid-template-columns:1fr}}
 @media(max-width:560px){.band{padding-left:10px;padding-right:10px}.st{column-gap:10px;padding:20px 8px 12px}.st .bot{width:58px}.st b{font-size:clamp(12px,4.1vw,21px)}.st em{white-space:normal;font-size:14px}}
+@media(max-width:360px){.st{column-gap:6px;padding-left:6px;padding-right:4px}.st .bot{width:48px}}
 </style>
 </head>
 <body>
@@ -1145,7 +1154,7 @@ function showMap(){tok++;hush();replay=null;document.body.classList.remove('play
 function start(i){
   curLv=i;const c=ctx();const l=LV[i];
   document.body.classList.add('play');$('map').style.display='none';$('game').style.display='block';$('win').classList.remove('show');
-  $('ltitle').textContent=`第 ${i+1} 關 · ${l.name}`;$('stage').innerHTML='';
+  $('ltitle').textContent=`第 ${i+1} 關 · ${l.name}`;$('ltitle').className=i===4?'long':'';$('stage').innerHTML='';
   $('buddy').innerHTML=`<span class="nm">夥伴 ${BUD[i][2]}</span><span class="cheer">好棒！</span>${bud(i)}`;$('buddy').className='buddy';
   window.scrollTo({top:0,behavior:'smooth'});
   say(l.intro).then(()=>{if(!c.dead())l.run(c)});
