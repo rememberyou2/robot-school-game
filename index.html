@@ -299,6 +299,20 @@ header .pill{font-size:1.1em}footer{font-size:15px}
 @media(max-width:1000px){.grid{grid-template-columns:1fr}}
 @media(max-width:560px){.band{padding-left:10px;padding-right:10px}.st{column-gap:10px;padding:20px 8px 12px}.st .bot{width:58px}.st b{font-size:clamp(12px,4.1vw,21px)}.st em{white-space:normal;font-size:14px}}
 @media(max-width:360px){.st{column-gap:6px;padding-left:6px;padding-right:4px}.st .bot{width:48px}}
+/* even line breaks: no single character left alone on the last line */
+.qtxt,.opt,.slot,.shape,.talkbox p,.win h3,.win p,#say,#ltitle,.st em,.theme h2,.theme p,.fcard{text-wrap:balance}
+.talkbox button,.freeze,.tools button{white-space:nowrap}
+#ltitle:not(.long) span{display:inline-block}
+#ltitle i{font-style:normal}@media(min-width:1001px){#pool .opt{padding:12px 4px;font-size:23px}}
+@media(max-width:1000px){.buddy .cheer{position:absolute;right:0;bottom:100%}}
+@media(min-width:561px) and (max-width:1000px){.play .top h2{font-size:clamp(22px,3.4vw,31px)}.slot{font-size:14px}.shape{font-size:clamp(14px,2.1vw,20px)}}
+@media(max-width:560px){
+.slots{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.slot{min-height:76px;font-size:15px}.slot:last-child{grid-column:1/-1}.slot .pic{font-size:28px;line-height:1.1}
+.want{flex-wrap:wrap;white-space:nowrap;justify-content:center}
+.opt:not(.big) .pic{flex:none;min-width:46px;text-align:center}.opt:not(.big)>span:not(.pic){min-width:0}
+#ltitle:not(.long) i{display:none}#ltitle:not(.long) span{display:block;font-size:.92em;margin-right:-8px}
+.shape{font-size:clamp(12px,3.6vw,15px);padding-left:2px;padding-right:2px}
+.talkbox{padding:14px 10px}.talkbox button{font-size:19px;padding:10px 16px}}
 </style>
 </head>
 <body>
@@ -1154,7 +1168,7 @@ function showMap(){tok++;hush();replay=null;document.body.classList.remove('play
 function start(i){
   curLv=i;const c=ctx();const l=LV[i];
   document.body.classList.add('play');$('map').style.display='none';$('game').style.display='block';$('win').classList.remove('show');
-  $('ltitle').textContent=`第 ${i+1} 關 · ${l.name}`;$('ltitle').className=i===4?'long':'';$('stage').innerHTML='';
+  $('ltitle').innerHTML=`第 ${i+1} 關<i> · </i><span>${l.name}</span>`;$('ltitle').className=i===4?'long':'';$('stage').innerHTML='';
   $('buddy').innerHTML=`<span class="nm">夥伴 ${BUD[i][2]}</span><span class="cheer">好棒！</span>${bud(i)}`;$('buddy').className='buddy';
   window.scrollTo({top:0,behavior:'smooth'});
   say(l.intro).then(()=>{if(!c.dead())l.run(c)});
